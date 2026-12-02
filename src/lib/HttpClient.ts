@@ -11,6 +11,7 @@ import {
   RateLimitError,
   ValidationError,
 } from '../errors';
+import { SCIM_ERROR_SCHEMA } from '../models/Scim';
 
 /**
  * HTTP request options
@@ -25,6 +26,28 @@ export interface RequestOptions {
   /** Additional headers to include */
   headers?: Record<string, string>;
 }
+
+/**
+ * Reads a SCIM error (RFC 7644), whose message is in `detail` and code in `scimType`, as an API error body
+ *
+ * @param {unknown} json - Parsed response body
+ * @returns {{ error: string; code: string } | undefined} The error body, or undefined when it is no SCIM error with a detail
+ */
+const scimErrorBody = (json: unknown): { error: string; code: string } | undefined => {
+  const body = json as {
+    schemas?: unknown;
+    error?: unknown;
+    detail?: unknown;
+    scimType?: unknown;
+  } | null;
+  const isScim = Array.isArray(body?.schemas) && body.schemas.includes(SCIM_ERROR_SCHEMA);
+  return isScim && body.error === undefined && typeof body.detail === 'string' && body.detail.trim()
+    ? {
+        error: body.detail,
+        code: typeof body.scimType === 'string' ? body.scimType : 'UNKNOWN_ERROR',
+      }
+    : undefined;
+};
 
 /**
  * HTTP client with authentication and error handling
@@ -174,7 +197,7 @@ export class HttpClient {
 
     try {
       const json = await response.json();
-      errorBody = json as { error: string; code: string };
+      errorBody = scimErrorBody(json) ?? (json as { error: string; code: string });
     } catch {
       // Ignore parse errors
     }
