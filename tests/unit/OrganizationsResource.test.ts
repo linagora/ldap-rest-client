@@ -235,6 +235,20 @@ describe('OrganizationsResource', () => {
       expect(result).toEqual(response);
     });
 
+    it('should update organization with array and object metadata values', async () => {
+      const metadata: OrganizationMetadata = {
+        allowedPlans: ['pro', 'business'],
+        planNames: { pro: { name: 'Pro', storageBytes: 1e12 } },
+      };
+      mockHttpClient.patch.mockResolvedValue({ success: true });
+
+      await organizations.update('org_abc123', { metadata });
+
+      expect(mockHttpClient.patch).toHaveBeenCalledWith('/api/v1/organizations/org_abc123', {
+        metadata,
+      });
+    });
+
     it('should handle metadata with boolean false values', async () => {
       const metadata: OrganizationMetadata = {
         isActive: false,
