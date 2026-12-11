@@ -530,6 +530,17 @@ describe('OrganizationsResource', () => {
         expect(result).toEqual(response);
       });
 
+      it.each([['pro'], [null]])('should send a member plan of %p', async (plan) => {
+        mockHttpClient.patch.mockResolvedValue({ success: true });
+
+        await organizations.updateUser('org_abc123', 'john.doe', { plan });
+
+        expect(mockHttpClient.patch).toHaveBeenCalledWith(
+          '/api/v1/organizations/org_abc123/users/john.doe',
+          { plan }
+        );
+      });
+
       it('should return success response when user update succeeds without user data', async () => {
         const updates: UpdateUserRequest = { mobile: '+33687654321' };
         const response = { success: true };

@@ -174,6 +174,8 @@ export interface User {
   organizationId?: string;
   /** User's role in organization ('owner', 'admin', 'moderator', 'member') */
   organizationRole?: string;
+  /** Slug of the plan the B2B member is on instead of the organization plan */
+  plan?: string;
   /** Full name as a single string */
   fullname?: string;
   /** Structured name components */
@@ -298,6 +300,8 @@ export interface CreateUserRequest extends UserCredentials, UserKeys {
   recoveryEmail?: string;
   pwdAccountLockedTime?: string;
   organizationRole?: string;
+  /** A B2B member's plan, one of the organization's `allowedPlans` */
+  plan?: string;
   fullname?: string;
   name?: UserName;
   birthday?: string;
@@ -327,6 +331,8 @@ export interface UpdateUserRequest {
   displayName?: string;
   pwdAccountLockedTime?: string;
   organizationRole?: string;
+  /** One of the organization's `allowedPlans`; `null` removes the member's plan */
+  plan?: string | null;
   fullname?: string;
   name?: UserName;
   birthday?: string;
