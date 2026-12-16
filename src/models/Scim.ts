@@ -18,6 +18,9 @@ export const SCIM_PATCH_OP_SCHEMA = 'urn:ietf:params:scim:api:messages:2.0:Patch
 /** ListResponse message schema URN (RFC 7644 §3.4.2). */
 export const SCIM_LIST_RESPONSE_SCHEMA = 'urn:ietf:params:scim:api:messages:2.0:ListResponse';
 
+/** Error message schema URN (RFC 7644 §3.12). */
+export const SCIM_ERROR_SCHEMA = 'urn:ietf:params:scim:api:messages:2.0:Error';
+
 /**
  * SCIM complex `name` attribute (RFC 7643 §4.1.1).
  */

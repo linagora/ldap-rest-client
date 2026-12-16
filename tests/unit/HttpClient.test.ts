@@ -12,6 +12,7 @@ import {
   ConflictError,
   RateLimitError,
 } from '../../src/errors';
+import { SCIM_ERROR_SCHEMA } from '../../src/models/Scim';
 
 describe('HttpClient', () => {
   let httpClient: HttpClient;
@@ -438,6 +439,84 @@ describe('HttpClient', () => {
       expect(error.message).toBe('Service temporarily unavailable');
       expect(error.statusCode).toBe(503);
       expect(error.code).toBe('SERVICE_UNAVAILABLE');
+    });
+  });
+
+  describe('SCIM error responses', () => {
+    const failure = async (status: number, body: unknown): Promise<unknown> => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status,
+        statusText: 'Failed',
+        headers: { get: () => null },
+        json: jest.fn().mockResolvedValue(body),
+      });
+      mockAuth.sign.mockReturnValue('HMAC auth-header');
+      return httpClient.post('/scim/v2/Users', {}).catch((error: unknown) => error);
+    };
+    const scimError = (status: number): Record<string, unknown> => ({
+      schemas: [SCIM_ERROR_SCHEMA],
+      status: String(status),
+      detail: 'mail must end with @acme.example.com',
+    });
+
+    it.each([
+      [400, ValidationError],
+      [401, AuthenticationError],
+      [403, AuthorizationError],
+      [404, NotFoundError],
+      [409, ConflictError],
+      [429, RateLimitError],
+      [500, ApiError],
+    ])('should keep the detail of a %i in its typed error', async (status, type) => {
+      const error = await failure(status, scimError(status));
+      expect(error).toBeInstanceOf(type);
+      expect(error).toMatchObject({
+        message: 'mail must end with @acme.example.com',
+        statusCode: status,
+      });
+    });
+
+    it('should use the scimType as code', async () => {
+      const error = await failure(409, {
+        ...scimError(409),
+        scimType: 'uniqueness',
+        detail: 'User alice already exists',
+      });
+      expect(error).toBeInstanceOf(ConflictError);
+      expect(error).toMatchObject({ code: 'uniqueness', message: 'User alice already exists' });
+    });
+
+    it.each([404, 409, 500])(
+      'should have no specific code for a %i without scimType',
+      async (status) => {
+        expect(await failure(status, scimError(status))).toMatchObject({ code: 'UNKNOWN_ERROR' });
+      }
+    );
+
+    it.each([404, 409, 500])(
+      'should ignore a scimType that is no string for a %i',
+      async (status) => {
+        const error = await failure(status, { ...scimError(status), scimType: 5 });
+        expect(error).toMatchObject({ code: 'UNKNOWN_ERROR' });
+      }
+    );
+
+    it('should prefer error over detail', async () => {
+      const error = await failure(400, { ...scimError(400), error: 'Invalid input' });
+      expect(error).toMatchObject({ message: 'Invalid input' });
+    });
+
+    it.each([
+      ['no SCIM schema', { detail: 'ignored' }],
+      ['another schema', { schemas: ['urn:example'], detail: 'ignored' }],
+      ['no detail', { schemas: [SCIM_ERROR_SCHEMA] }],
+      ['a detail that is no string', { schemas: [SCIM_ERROR_SCHEMA], detail: 5 }],
+      ['an empty detail', { schemas: [SCIM_ERROR_SCHEMA], detail: '' }],
+      ['a blank detail', { schemas: [SCIM_ERROR_SCHEMA], detail: '  ' }],
+      ['a null body', null],
+    ])('should keep the HTTP status as message with %s', async (_name, body) => {
+      expect(await failure(400, body)).toMatchObject({ message: 'HTTP 400: Failed' });
     });
   });
 
