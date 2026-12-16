@@ -23,7 +23,7 @@ describe('ApiTokensResource', () => {
   });
 
   describe('list', () => {
-    it('should list every token without a tenant', async () => {
+    it('should list every token without an organization', async () => {
       const response: ApiToken[] = [{ id: 'acme-3f9c2a1b7d4e', tenant: 'acme', name: 'SCIM' }];
       mockHttpClient.get.mockResolvedValue(response);
 
@@ -33,7 +33,7 @@ describe('ApiTokensResource', () => {
       expect(result).toEqual(response);
     });
 
-    it('should filter by an encoded tenant', async () => {
+    it('should filter by an encoded organization, sent as the tenant', async () => {
       mockHttpClient.get.mockResolvedValue([]);
 
       await apiTokens.list('a&b');
@@ -43,7 +43,7 @@ describe('ApiTokensResource', () => {
   });
 
   describe('create', () => {
-    it('should post the tenant and return the one-time secret', async () => {
+    it('should post the organization as the tenant and return the one-time secret', async () => {
       const response: ApiTokenCreated = {
         id: 'acme-3f9c2a1b7d4e',
         tenant: 'acme',
@@ -52,7 +52,7 @@ describe('ApiTokensResource', () => {
       };
       mockHttpClient.post.mockResolvedValue(response);
 
-      const result = await apiTokens.create({ tenant: 'acme', name: 'SCIM' });
+      const result = await apiTokens.create('acme', { name: 'SCIM' });
 
       expect(mockHttpClient.post).toHaveBeenCalledWith('/api/v1/authz-dynamic/tokens', {
         tenant: 'acme',
@@ -61,12 +61,20 @@ describe('ApiTokensResource', () => {
       expect(result).toEqual(response);
     });
 
+    it('should post the organization alone when no label is given', async () => {
+      mockHttpClient.post.mockResolvedValue({});
+
+      await apiTokens.create('acme');
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith('/api/v1/authz-dynamic/tokens', {
+        tenant: 'acme',
+      });
+    });
+
     it('should propagate errors from the HTTP client', async () => {
       mockHttpClient.post.mockRejectedValue(new Error('No branch for tenant ghost'));
 
-      await expect(apiTokens.create({ tenant: 'ghost' })).rejects.toThrow(
-        'No branch for tenant ghost'
-      );
+      await expect(apiTokens.create('ghost')).rejects.toThrow('No branch for tenant ghost');
     });
   });
 

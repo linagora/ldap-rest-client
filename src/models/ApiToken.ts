@@ -1,11 +1,11 @@
 /**
- * A bearer token issued to a tenant (an organization) by the `authzDynamic`
- * plugin. It grants read, write and delete on the tenant's own branches only.
+ * A bearer token issued to an organization by the `authzDynamic` plugin. It
+ * grants read, write and delete on that organization's users and groups only.
  */
 export interface ApiToken {
-  /** Token identifier, `<tenant>-<12 hex digits>`. */
+  /** Token identifier, `<organizationId>-<12 hex digits>`. */
   id: string;
-  /** Tenant the token is scoped to. */
+  /** Organization the token is scoped to (ldap-rest calls it the tenant). */
   tenant: string;
   /** Human-readable label; omitted when unset. */
   name?: string;
@@ -13,11 +13,9 @@ export interface ApiToken {
   createdAt?: string;
 }
 
-/** Request body for issuing a token. */
+/** Optional details of a token to issue. */
 export interface CreateApiTokenRequest {
-  /** Tenant to scope the token to: letters, digits, `.`, `_`, `-`. */
-  tenant: string;
-  /** Optional human-readable label. */
+  /** Human-readable label. */
   name?: string;
 }
 
