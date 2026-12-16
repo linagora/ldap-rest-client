@@ -5,3 +5,4 @@ export * from './Space';
 export * from './Health';
 export * from './Scim';
 export * from './ApplicativeAccount';
+export * from './ApiToken';

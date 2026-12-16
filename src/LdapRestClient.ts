@@ -10,6 +10,7 @@ import {
   HealthResource,
   ScimResource,
   ApplicativeAccountsResource,
+  ApiTokensResource,
 } from './resources';
 
 /**
@@ -47,6 +48,7 @@ export class LdapRestClient {
   public readonly health: HealthResource;
   public readonly scim: ScimResource;
   public readonly applicativeAccounts: ApplicativeAccountsResource;
+  public readonly apiTokens: ApiTokensResource;
   private readonly config: NormalizedClientConfig;
 
   /**
@@ -82,6 +84,7 @@ export class LdapRestClient {
     this.health = new HealthResource(http);
     this.scim = new ScimResource(http, this.config.scimPrefix);
     this.applicativeAccounts = new ApplicativeAccountsResource(http);
+    this.apiTokens = new ApiTokensResource(http);
   }
 
   /**
