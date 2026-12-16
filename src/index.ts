@@ -17,5 +17,6 @@ export {
   ScimResource,
   ScimUsersResource,
   ApplicativeAccountsResource,
+  ApiTokensResource,
   DEFAULT_SCIM_PREFIX,
 } from './resources';

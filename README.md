@@ -110,11 +110,16 @@ const accounts = await client.applicativeAccounts.list('johndoe');
 const created = await client.applicativeAccounts.create('johndoe', { name: 'Work laptop' });
 console.log('Store this once:', created.uid, created.pwd);
 await client.applicativeAccounts.delete('johndoe', created.uid);
+
+// Issue and revoke an organization token (the calling service must be a token admin)
+const issued = await client.apiTokens.create('org_abc123', { name: 'SCIM' });
+console.log('Hand over once:', issued.id, issued.token);
+await client.apiTokens.delete(issued.id);
 ```
 
 ## API Overview
 
-The client provides seven resource interfaces:
+The client provides eight resource interfaces:
 
 - **`client.users`** - B2C user management (top-level users)
 - **`client.organizations`** - Organization and B2B user management
@@ -123,6 +128,7 @@ The client provides seven resource interfaces:
 - **`client.health`** - Service health and dependency probes
 - **`client.scim`** - SCIM 2.0 provisioning (`client.scim.users`)
 - **`client.applicativeAccounts`** - Per-device app accounts for protocol auth (IMAP, SMTP, CalDAV)
+- **`client.apiTokens`** - Tokens scoped to one organization, issued and revoked by an operator service
 
 For complete API documentation, see **[API.md](./API.md)**.
 
