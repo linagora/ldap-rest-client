@@ -176,6 +176,10 @@ export interface User {
   organizationRole?: string;
   /** Slug of the plan the B2B member is on instead of the organization plan */
   plan?: string;
+  /** The B2B member's extension in Twake Phone */
+  phoneExtension?: string;
+  /** The B2B member's work number in Twake Phone, in E.164 */
+  workPhone?: string;
   /** Full name as a single string */
   fullname?: string;
   /** Structured name components */
@@ -302,6 +306,10 @@ export interface CreateUserRequest extends UserCredentials, UserKeys {
   organizationRole?: string;
   /** A B2B member's plan, one of the organization's `allowedPlans` */
   plan?: string;
+  /** 2 to 6 digits, free in the organization and outside its `phoneReservedRange` */
+  phoneExtension?: string;
+  /** In E.164, such as +33123456789 */
+  workPhone?: string;
   fullname?: string;
   name?: UserName;
   birthday?: string;
@@ -333,6 +341,10 @@ export interface UpdateUserRequest {
   organizationRole?: string;
   /** One of the organization's `allowedPlans`; `null` removes the member's plan */
   plan?: string | null;
+  /** `null` removes the member's extension */
+  phoneExtension?: string | null;
+  /** In E.164; `null` removes the member's work number */
+  workPhone?: string | null;
   fullname?: string;
   name?: UserName;
   birthday?: string;

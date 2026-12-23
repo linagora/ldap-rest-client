@@ -58,6 +58,10 @@ export interface OrganizationMetadata {
   contact?: string;
   /** Slugs of the plans the organization's members may be put on (a member's `plan`) */
   allowedPlans?: string[];
+  /** How many members can have a `phoneExtension`; absent or 0, none can get one */
+  phoneSeats?: number | null;
+  /** Extensions no member can take, ends included */
+  phoneReservedRange?: { first: string; last: string } | null;
   /** Additional custom fields as key-value pairs */
   [key: string]: MetadataValue | undefined;
 }
