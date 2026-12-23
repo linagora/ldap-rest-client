@@ -541,6 +541,20 @@ describe('OrganizationsResource', () => {
         );
       });
 
+      it.each([
+        [{ phoneExtension: '201', workPhone: '+33123456789' }],
+        [{ phoneExtension: null, workPhone: null }],
+      ])('should send a member phone of %p', async (phone) => {
+        mockHttpClient.patch.mockResolvedValue({ success: true });
+
+        await organizations.updateUser('org_abc123', 'john.doe', phone);
+
+        expect(mockHttpClient.patch).toHaveBeenCalledWith(
+          '/api/v1/organizations/org_abc123/users/john.doe',
+          phone
+        );
+      });
+
       it('should return success response when user update succeeds without user data', async () => {
         const updates: UpdateUserRequest = { mobile: '+33687654321' };
         const response = { success: true };
